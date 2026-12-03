@@ -31,6 +31,18 @@ together with [Claude Code](https://claude.com/claude-code).
   The ✎ dialog puts the chosen mood into the link. Nothing is remembered.
 - Installable as a web app (PWA): `manifest.webmanifest` plus a network-first service worker
   (`sw.js`) that only serves from cache when offline.
+- Imprint and privacy policy live once in `legal/legal.js`, which writes both dialogs into the page
+  that includes it; each page styles them itself.
+
+## 'Nen Scheiss verrat ich!
+
+A separate page at [`/secret-share/`](https://nenscheissmussi.ch/secret-share/), not linked from
+the main page and the other way round: a mock "one-time secret" service dressed as an early-2000s
+desktop app, everything in `secret-share/index.html`. Nothing is real and nothing leaves the browser. The secret is typed
+onto a sheet that folds into a sealed note; a carrier pigeon (famously impossible to wiretap) eats
+it and flies off, and you get a link with a random UUID, `/secret-share/?id=…`. Any `?id`,
+whatever its value, plays the delivery: a laptop appears, the pigeon lands on it, poops on the
+keyboard, and an error box pops up: "'Nen Scheiss verrat ich!".
 
 ## Structure
 
@@ -39,6 +51,8 @@ index.html              the page
 letters.js              glyphs, layout and swirl for a custom text from the URL hash
 manifest.webmanifest    web app manifest
 sw.js                   service worker
+legal/legal.js          imprint and privacy dialogs, shared by both pages
+secret-share/           "'Nen Scheiss verrat ich!", the mock secret share
 CNAME                   custom domain for GitHub Pages
 graphics/
   unicorn/              unicorn on its donut float

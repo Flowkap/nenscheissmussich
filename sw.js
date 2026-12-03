@@ -1,11 +1,12 @@
 // Network first so a new deploy shows up right away; the cache only serves when offline.
-const CACHE = "nenscheissmussich-v5";
+const CACHE = "nenscheissmussich-v6";
 const PRECACHE = [
   "./",
   "index.html",
   "letters.js",
   "night.js",
   "enterprise.js",
+  "legal/legal.js",
   "manifest.webmanifest",
   "graphics/unicorn/unicorn-float.svg",
   "graphics/unicorn/unicorn-sleep.svg",

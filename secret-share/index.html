@@ -1,0 +1,1146 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>'Nen Scheiss verrat ich!</title>
+  <meta name="description" content="Geheimnisse sicher teilen – per Brieftaube.">
+  <meta name="theme-color" content="#245edb">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='7' width='26' height='18' rx='2' fill='%23fffbe8' stroke='%23245edb' stroke-width='2'/%3E%3Cpath d='M3 9l13 9 13-9' fill='none' stroke='%23245edb' stroke-width='2'/%3E%3Ccircle cx='16' cy='18' r='4' fill='%23d6302a'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --face: #ece9d8;
+      --frame: #0855dd;
+      --title: linear-gradient(180deg, #3d95ff 0%, #0a5ee8 9%, #0758e3 45%, #0b60ee 85%, #0346d1 100%);
+      --ink: #000;
+      --muted: #444;
+      --link: #0046d5;
+      --ui: Tahoma, "Segoe UI", Verdana, Geneva, sans-serif;
+      --heading: "Trebuchet MS", Tahoma, "Segoe UI", sans-serif;
+      --pigeon: clamp(72px, 16vw, 130px);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      color: var(--ink);
+      font: 14px/1.45 var(--ui);
+      background:
+        radial-gradient(ellipse 140% 55% at 30% 112%, #5aa832 0 48%, #3f8a1e 60%, transparent 61%),
+        radial-gradient(ellipse 120% 50% at 85% 118%, #6cbb3c 0 52%, transparent 53%),
+        radial-gradient(ellipse 30% 9% at 22% 22%, rgba(255, 255, 255, 0.85), transparent 70%),
+        radial-gradient(ellipse 24% 7% at 70% 14%, rgba(255, 255, 255, 0.7), transparent 70%),
+        linear-gradient(180deg, #2f6fd8 0%, #5c9bf0 45%, #a7cdf7 75%, #d9ecfb 100%);
+      background-attachment: fixed;
+    }
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 12px 64px;
+    }
+    [hidden] { display: none !important; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .desktop-icons {
+      position: fixed;
+      top: 16px;
+      left: 12px;
+      display: grid;
+      gap: 18px;
+      width: 84px;
+      color: #fff;
+      font-size: 12px;
+      text-align: center;
+      text-shadow: 1px 1px 1px #000;
+    }
+    .desktop-icons div { display: grid; justify-items: center; gap: 4px; }
+    .desktop-icons svg { width: 36px; height: 36px; filter: drop-shadow(1px 2px 1px rgba(0, 0, 0, 0.4)); }
+    .desktop-icons .desk-icon {
+      display: grid;
+      justify-items: center;
+      gap: 4px;
+      min-width: 0;
+      padding: 2px;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      text-shadow: inherit;
+      cursor: default;
+    }
+    .desktop-icons .desk-icon:hover { box-shadow: none; }
+    .desktop-icons .desk-icon:focus span, .desktop-icons .desk-icon:active span { background: #316ac5; text-shadow: none; }
+    @media (max-width: 980px) { .desktop-icons { display: none; } }
+    .titlebar .tb { min-width: 0; padding: 0; line-height: 1; cursor: default; }
+    .titlebar .tb:hover { box-shadow: none; filter: brightness(1.12); }
+    .window.xls { position: fixed; width: min(780px, calc(100vw - 16px)); }
+    .formula { display: flex; align-items: center; gap: 6px; padding: 3px 6px; border-bottom: 1px solid #c8c4b4; font-size: 12px; }
+    .formula span { padding: 1px 6px; border: 1px solid; border-color: #a6a291 #fff #fff #a6a291; background: #fff; }
+    .formula span:last-child { flex: 1; }
+    .grid-wrap { max-height: 50vh; overflow: auto; background: #fff; }
+    .grid { width: 100%; border-collapse: collapse; font: 12px/1.35 Arial, Helvetica, sans-serif; }
+    .grid th, .grid td { padding: 2px 6px; border: 1px solid #d4d4d4; text-align: left; white-space: nowrap; }
+    .grid thead th, .grid tbody th { background: var(--face); border-color: #b9b5a4; font-weight: 400; text-align: center; color: #333; }
+    .grid tbody th { width: 28px; }
+    .grid tr.head td { font-weight: 700; }
+    .grid td.selected { outline: 2px solid #000; outline-offset: -2px; }
+    .sheet-tabs { display: flex; padding: 0 6px; font-size: 11px; border-top: 1px solid #c8c4b4; }
+    .sheet-tabs span { padding: 2px 10px; border: 1px solid #a6a291; border-top: 0; margin-right: -1px; color: #555; }
+    .sheet-tabs span:first-child { background: #fff; color: #000; font-weight: 700; }
+
+    /* ---- window ---- */
+    .window {
+      width: min(600px, 100%);
+      border: 3px solid var(--frame);
+      border-top: 0;
+      border-radius: 8px 8px 0 0;
+      background: var(--face);
+      box-shadow: 4px 6px 18px rgba(0, 0, 0, 0.45);
+    }
+    .titlebar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      margin: 0 -3px;
+      padding: 0 5px 0 8px;
+      border-radius: 8px 8px 0 0;
+      background: var(--title);
+      color: #fff;
+      font: 700 13px/1 var(--heading);
+      text-shadow: 1px 1px 0 #0a1f6e;
+    }
+    .titlebar svg { flex: none; width: 16px; height: 16px; }
+    .titlebar .caption { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tb {
+      display: grid;
+      place-items: center;
+      flex: none;
+      width: 21px;
+      height: 21px;
+      border: 1px solid #fff;
+      border-radius: 3px;
+      background: linear-gradient(180deg, #5d9bff, #2865e6 60%, #1a50d0);
+      color: #fff;
+      font: 700 12px/1 var(--ui);
+      text-shadow: none;
+    }
+    .tb.close { background: linear-gradient(180deg, #f0886b, #e0512f 55%, #c3381c); font-size: 15px; }
+    .menubar {
+      display: flex;
+      gap: 14px;
+      padding: 3px 8px;
+      border-bottom: 1px solid #d6d2c2;
+      font-size: 12px;
+    }
+    .window-body { padding: 16px clamp(12px, 4vw, 22px) 18px; }
+    .statusbar {
+      display: flex;
+      gap: 3px;
+      padding: 3px;
+      border-top: 1px solid #c8c4b4;
+      font-size: 12px;
+    }
+    .statusbar span {
+      flex: 1;
+      padding: 1px 6px;
+      border: 1px solid;
+      border-color: #a6a291 #fff #fff #a6a291;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .statusbar span + span { flex: 0 1 auto; }
+    .intro { display: flex; gap: 14px; align-items: flex-start; margin: 0 0 14px; }
+    .intro svg { flex: none; width: 48px; height: 48px; }
+    h1 { margin: 0 0 4px; color: #0b3aa8; font: 700 clamp(1.25rem, 4.6vw, 1.6rem)/1.15 var(--heading); }
+    .lead { margin: 0; color: var(--muted); }
+    fieldset {
+      margin: 0 0 12px;
+      padding: 8px 12px 12px;
+      border: 1px solid #d0d0bf;
+      border-radius: 4px;
+    }
+    legend { padding: 0 4px; color: var(--link); }
+    label { display: block; margin: 0 0 3px; }
+    textarea, input[type="text"], input[type="password"], select {
+      width: 100%;
+      padding: 4px 6px;
+      border: 1px solid #7f9db9;
+      border-radius: 0;
+      background: #fff;
+      color: inherit;
+      font: 14px/1.45 var(--ui);
+    }
+    textarea { min-height: 120px; resize: vertical; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+    @media (max-width: 520px) { .row { grid-template-columns: 1fr; } }
+    .check { display: flex; align-items: center; gap: 6px; margin: 2px 0; }
+    .check input { margin: 0; }
+    .check s { color: #8a8a80; }
+    .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; }
+    .fine { flex: 1 1 220px; margin: 0; color: var(--muted); font-size: 12px; }
+    button, .button {
+      display: inline-block;
+      min-width: 82px;
+      padding: 4px 14px;
+      border: 1px solid #003c74;
+      border-radius: 3px;
+      background: linear-gradient(180deg, #fff, #f3f2ea 40%, #e6e3d6 85%, #d6d0c0);
+      color: #000;
+      font: 14px/1.3 var(--ui);
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    button:hover, .button:hover { box-shadow: inset 0 -2px 0 #e5a01a, inset 0 2px 0 #fbe3a5, inset 2px 0 0 #f7c55f, inset -2px 0 0 #f7c55f; }
+    button:active, .button:active { background: linear-gradient(180deg, #d6d0c0, #e6e3d6 30%, #f3f2ea); }
+    button.default { box-shadow: inset 0 0 0 1px #9ab6e8, inset 0 0 0 2px #c8daf8; }
+    :focus-visible { outline: 1px dotted #000; outline-offset: -4px; }
+    textarea:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #316ac5; outline-offset: 0; }
+
+    .result .info { display: flex; gap: 12px; align-items: flex-start; margin: 0 0 12px; }
+    .result .info svg { flex: none; width: 36px; height: 36px; }
+    .result h2 { margin: 0 0 4px; font: 700 1.1rem/1.2 var(--heading); color: #0b3aa8; }
+    .result p { margin: 0 0 10px; }
+    .linkrow { display: flex; gap: 6px; margin: 0 0 10px; }
+    .linkrow input { flex: 1; min-width: 0; font-size: 13px; }
+
+    /* ---- delivery ---- */
+    .delivery { width: min(640px, 100%); display: flex; flex-direction: column; align-items: center; gap: 14px; }
+    .redact { display: inline-block; width: 4.2em; height: 0.9em; vertical-align: -0.08em; background: #000; }
+    .scene { position: relative; width: min(520px, 100%); margin-top: calc(var(--pigeon) * 0.7); }
+    .inbox { width: 100%; }
+    .inbox .window-body { min-height: 150px; font-size: 15px; }
+    #screen p { margin: 0; white-space: pre-wrap; }
+    #screen p.done { color: #1d7a12; font-weight: 700; }
+    .progress {
+      height: 1.1em;
+      margin-top: 12px;
+      padding: 1px;
+      border: 1px solid #686868;
+      border-radius: 3px;
+      background: #fff;
+      overflow: hidden;
+    }
+    .progress i {
+      display: block;
+      width: 40%;
+      height: 100%;
+      background: repeating-linear-gradient(90deg, #2ec22b 0 0.55em, transparent 0.55em 0.7em);
+      animation: marquee 1.6s linear infinite;
+    }
+    .inbox.done .progress i { width: 100%; animation: none; }
+    @keyframes marquee { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+    .msgbox {
+      position: fixed;
+      width: max-content;
+      max-width: calc(100vw - 16px);
+      border: 3px solid var(--frame);
+      border-top: 0;
+      border-radius: 7px 7px 0 0;
+      background: var(--face);
+      box-shadow: 4px 6px 16px rgba(0, 0, 0, 0.5);
+    }
+    .msgbox .titlebar { height: 26px; }
+    .msgbox-body { display: flex; align-items: center; gap: 12px; padding: 12px 18px 4px; }
+    .msgbox-body svg { flex: none; width: 34px; height: 34px; }
+    .msgbox-body p { margin: 0; font: 14px/1.4 var(--ui); }
+    .msgbox-actions { display: flex; justify-content: center; padding: 8px 0 12px; }
+    .poop { position: fixed; z-index: 16; width: clamp(40px, 7vw, 60px); translate: -50% -60%; pointer-events: none; }
+    .poop .drop {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      width: 26%;
+      aspect-ratio: 3 / 4;
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      background: #f4f2ea;
+      border: 1px solid #9aa08f;
+      translate: -50% 0;
+    }
+    .poop svg { display: block; width: 100%; height: auto; }
+    .followup { position: fixed; width: min(440px, calc(100vw - 16px)); }
+    .followup-body { display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px 12px; }
+    .followup-body svg { flex: none; width: 40px; height: 40px; filter: drop-shadow(1px 2px 1px rgba(0, 0, 0, 0.25)); }
+    .followup-body h2 { margin: 2px 0 4px; color: #0b3aa8; font: 700 15px/1.3 var(--heading); }
+    .followup-body p { margin: 0 0 10px; }
+    .followup-body .check { color: var(--muted); font-size: 12px; }
+    .followup-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 10px 14px 12px;
+      border-top: 1px solid #d6d2c2;
+      box-shadow: inset 0 1px 0 #fff;
+    }
+
+    /* ---- pigeon, letter, sound effects ---- */
+    .pigeon {
+      position: fixed;
+      left: 0;
+      top: 0;
+      z-index: 20;
+      width: var(--pigeon);
+      pointer-events: none;
+    }
+    .pigeon svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .pigeon .wing { transform-box: fill-box; transform-origin: 85% 15%; }
+    .pigeon .bird { transform-box: fill-box; transform-origin: 50% 100%; }
+    .pigeon .legs { transition: opacity 0.15s; }
+    .pigeon.flying .legs { opacity: 0; }
+    .pigeon.flying .wing { animation: flap 0.16s ease-in-out infinite alternate; }
+    .pigeon.pecking .bird { animation: peck 0.32s ease-in-out 2; }
+    .pigeon.looking .bird { animation: look 1.1s ease-in-out; }
+    @keyframes flap { from { transform: rotate(-8deg); } to { transform: rotate(55deg); } }
+    @keyframes peck { 50% { transform: rotate(18deg); } }
+    @keyframes look { 25% { transform: rotate(-5deg); } 60% { transform: rotate(4deg); } }
+    .letter {
+      position: fixed;
+      z-index: 15;
+      perspective: 900px;
+      pointer-events: none;
+    }
+    .panel {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: calc(100% / 3);
+      transform-style: preserve-3d;
+    }
+    .panel:nth-child(1) { top: 0; z-index: 3; transform-origin: 50% 100%; }
+    .panel:nth-child(2) { top: calc(100% / 3); z-index: 1; }
+    .panel:nth-child(3) { top: calc(200% / 3); z-index: 2; transform-origin: 50% 0; }
+    .face {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: #fff;
+      box-shadow: 0 0 0 1px #7f9db9;
+    }
+    .face.back { transform: rotateX(180deg); background: #fffbe8; }
+    .face .ltext {
+      position: absolute;
+      left: 0;
+      right: 0;
+      padding: 4px 6px;
+      font: 14px/1.45 var(--ui);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .seal {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #e65a4c, #c62e24 60%, #7a1610);
+      color: #fde2d6;
+      font: 700 11px/34px var(--ui);
+      text-align: center;
+      translate: -50% -50%;
+      transform: rotateX(180deg);
+    }
+    .sfx {
+      position: fixed;
+      z-index: 25;
+      padding: 2px 8px;
+      border: 1px solid #000;
+      border-radius: 4px;
+      background: #ffffe1;
+      box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+      font: italic 700 13px/1.4 var(--ui);
+      white-space: nowrap;
+      pointer-events: none;
+      translate: -50% -100%;
+    }
+
+    /* ---- taskbar and legal dialogs ---- */
+    .taskbar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 10;
+      display: flex;
+      align-items: stretch;
+      height: 34px;
+      background: linear-gradient(180deg, #3f8cf3, #245edb 12%, #2157d6 85%, #1941a5);
+      color: #fff;
+      font-size: 12px;
+    }
+    .start {
+      display: flex;
+      align-items: center;
+      padding: 0 22px 0 14px;
+      border-radius: 0 14px 14px 0;
+      background: linear-gradient(180deg, #5eb85e, #3c9a3c 15%, #3a963a 80%, #2b7a2b);
+      box-shadow: inset -2px 0 3px rgba(0, 0, 0, 0.3);
+      font: italic 700 17px/1 var(--heading);
+      text-shadow: 1px 1px 1px #1a4a1a;
+    }
+    .task {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      max-width: 180px;
+      margin: 4px 8px;
+      padding: 0 10px;
+      border-radius: 3px;
+      background: #1e4bb8;
+      box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .task svg { flex: none; width: 14px; height: 14px; }
+    @media (max-width: 480px) { .task { display: none; } }
+    .tray {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+      padding: 0 12px;
+      border-left: 1px solid #0f3a9c;
+      background: linear-gradient(180deg, #1aa1f0, #0f8ae0 15%, #0e86d9 85%, #0b6cb6);
+      white-space: nowrap;
+    }
+    .tray a { color: #fff; }
+    .details {
+      padding: 0;
+      border: 3px solid var(--frame);
+      border-top: 0;
+      border-radius: 8px 8px 0 0;
+      background: #fff;
+      color: var(--ink);
+      box-shadow: 4px 6px 18px rgba(0, 0, 0, 0.5);
+    }
+    .details::backdrop { background: rgba(0, 0, 0, 0.35); }
+    .imprint {
+      width: min(720px, calc(100vw - 32px));
+      max-height: calc(100dvh - 32px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+    }
+    .imprint-head {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      height: 30px;
+      padding: 0 5px 0 10px;
+      background: var(--title);
+      color: #fff;
+      text-shadow: 1px 1px 0 #0a1f6e;
+    }
+    .imprint-head h2 { margin: 0; font: 700 13px/1 var(--heading); }
+    .imprint-head form { margin: 0; }
+    .imprint .imprint-close {
+      display: grid;
+      place-items: center;
+      width: 21px;
+      min-width: 0;
+      height: 21px;
+      padding: 0;
+      border: 1px solid #fff;
+      background: linear-gradient(180deg, #f0886b, #e0512f 55%, #c3381c);
+      color: #fff;
+      font: 700 15px/1 var(--ui);
+      box-shadow: none;
+    }
+    .imprint-body { padding: 12px 20px 18px; font: 13px/1.55 var(--ui); }
+    .imprint-body p { margin: 0 0 8px; color: var(--muted); }
+    .imprint-body a { color: var(--link); }
+    .imprint-body h3 { margin: 14px 0 4px; font: 700 13px/1.3 var(--heading); color: #0b3aa8; }
+    .imprint-body h4 { margin: 12px 0 2px; font: 700 13px/1.3 var(--ui); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .progress i { animation: none; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="desktop-icons">
+    <div aria-hidden="true">
+      <svg viewBox="0 0 36 36"><path d="M8 10h20l-2 22H10Z" fill="#dfe8f2" stroke="#5a6b80" stroke-width="1.5"/><path d="M6 8h24" stroke="#5a6b80" stroke-width="2.5" stroke-linecap="round"/><path d="M14 6h8" stroke="#5a6b80" stroke-width="2" stroke-linecap="round"/><path d="M11 14l6 4-3 6 8-3 3 5" fill="none" stroke="#e8b24a" stroke-width="1.5"/></svg>
+      Papierkorb (voller Ausreden)
+    </div>
+    <button type="button" class="desk-icon" id="xls-icon" title="Doppelklick zum Öffnen">
+      <svg aria-hidden="true" viewBox="0 0 36 36"><path d="M8 3h15l6 6v24H8Z" fill="#fff" stroke="#3f6f3f" stroke-width="1.5"/><path d="M23 3v6h6" fill="#dcefdc" stroke="#3f6f3f" stroke-width="1.5"/><path d="M11 13h15v15H11Z" fill="#e9f6e9" stroke="#2f8a3a"/><path d="M11 18h15M11 23h15M16 13v15M21 13v15" stroke="#2f8a3a"/><path d="M11 13h15v5H11Z" fill="#2f8a3a"/></svg>
+      <span>Passwörter.xls</span>
+    </button>
+  </div>
+
+  <main>
+    <section class="window" id="sender" aria-labelledby="title">
+      <div class="titlebar" aria-hidden="true">
+        <svg viewBox="0 0 16 16"><rect x="1" y="3" width="14" height="10" rx="1" fill="#fffbe8" stroke="#0a1f6e"/><path d="M1 4l7 5 7-5" fill="none" stroke="#0a1f6e"/><circle cx="8" cy="9" r="2" fill="#d6302a"/></svg>
+        <span class="caption">Taubenpost – Geheimnis versenden</span>
+        <span class="tb">_</span><span class="tb">□</span><span class="tb close">×</span>
+      </div>
+      <div class="menubar" aria-hidden="true"><span>Datei</span><span>Bearbeiten</span><span>Taube</span><span>?</span></div>
+      <div class="window-body">
+        <div class="intro">
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <rect x="9" y="20" width="30" height="22" rx="3" fill="#f2c14e" stroke="#8a6410" stroke-width="2"/>
+            <path d="M15 20v-6a9 9 0 0 1 18 0v6" fill="none" stroke="#8a8f99" stroke-width="4"/>
+            <circle cx="24" cy="30" r="3.5" fill="#5a420a"/><path d="M24 32v5" stroke="#5a420a" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+          <div>
+            <h1 id="title">'Nen Scheiss verrat ich!</h1>
+            <p class="lead">Geheimnisse teilen, aber sicher. Zustellung per Brieftaube – abhörsicher seit 3000 v.&nbsp;Chr.</p>
+          </div>
+        </div>
+
+        <form id="secret-form" autocomplete="off">
+          <fieldset>
+            <legend>Geheimnis</legend>
+            <label for="secret" class="sr-only">Dein Geheimnis</label>
+            <textarea id="secret" required maxlength="2000" placeholder="Die PIN vom Kopierer ist 1234 …"></textarea>
+          </fieldset>
+          <fieldset>
+            <legend>Optionen</legend>
+            <div class="row">
+              <div>
+                <label for="password">Passwort (optional):</label>
+                <input id="password" type="password" autocomplete="off">
+              </div>
+              <div>
+                <label for="destroy">Selbstzerstörung:</label>
+                <select id="destroy">
+                  <option>nach dem Lesen</option>
+                  <option>nach 1 Stunde</option>
+                  <option>nach 1 Tag</option>
+                  <option>am Sankt-Nimmerleins-Tag</option>
+                </select>
+              </div>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Zustellung</legend>
+            <label class="check"><input type="radio" name="carrier" checked> Brieftaube (abhörsicher)</label>
+            <label class="check"><input type="radio" name="carrier" disabled> <s>E-Mail (liest eh jeder mit)</s></label>
+            <label class="check"><input type="radio" name="carrier" disabled> <s>AES-verschlüsselt (nicht post-quantum-ready)</s></label>
+          </fieldset>
+          <div class="actions">
+            <p class="fine">Mit dem Absenden bestätigst du, dass die Taube Hunger hat.</p>
+            <button type="submit" class="default">Versiegeln &amp; absenden</button>
+            <button type="reset">Abbrechen</button>
+          </div>
+        </form>
+
+        <div class="result" id="result" hidden>
+          <div class="info">
+            <svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16" fill="#2a6ce0" stroke="#0b3aa8" stroke-width="1.5"/><circle cx="18" cy="10.5" r="2.4" fill="#fff"/><path d="M18 15v12" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>
+            <div>
+              <h2 tabindex="-1" id="result-title">Nachricht versiegelt</h2>
+              <p>Die Brieftaube hat dein Geheimnis gefressen und ist unterwegs. Zugestellt wird, sobald jemand diesen Link öffnet:</p>
+            </div>
+          </div>
+          <div class="linkrow">
+            <input id="link" type="text" readonly aria-label="Link zum Geheimnis">
+            <button type="button" id="copy">Kopieren</button>
+          </div>
+          <p id="password-note" hidden>Das Passwort sagst du am besten persönlich. Tauben können nicht sprechen.</p>
+          <p class="fine">Selbstzerstörung: <span id="destroy-label"></span>. Dein Geheimnis hat diesen Browser übrigens nie verlassen – es ist jetzt in der Taube.</p>
+          <div class="actions">
+            <button type="button" class="default" id="again">Noch ein Geheimnis</button>
+          </div>
+        </div>
+      </div>
+      <div class="statusbar"><span id="status">Bereit</span><span>Verschlüsselung: Taube</span></div>
+    </section>
+
+    <section class="delivery" id="recipient" aria-labelledby="delivery-title" hidden>
+      <h1 class="sr-only" id="delivery-title">Geheime Zustellung</h1>
+      <div class="scene" id="scene">
+        <div class="window inbox" id="mini">
+          <div class="titlebar" aria-hidden="true">
+            <svg viewBox="0 0 16 16"><rect x="1" y="3" width="14" height="10" rx="1" fill="#fffbe8" stroke="#0a1f6e"/><path d="M1 4l7 5 7-5" fill="none" stroke="#0a1f6e"/><circle cx="8" cy="9" r="2" fill="#d6302a"/></svg>
+            <span class="caption">Taubenpost – Eingang</span>
+            <span class="tb">_</span><span class="tb">□</span><span class="tb close">×</span>
+          </div>
+          <div class="window-body">
+            <div id="screen" aria-hidden="true"></div>
+            <div class="progress" aria-hidden="true"><i></i></div>
+          </div>
+          <div class="statusbar"><span>Absender: <span class="redact"></span></span><span>Kurier: Brieftaube</span></div>
+        </div>
+        <div class="sr-only" id="announce" role="log" aria-live="polite"></div>
+        <div class="window followup" id="delivery-actions" role="dialog" aria-labelledby="followup-text" hidden>
+          <div class="titlebar" aria-hidden="true">
+            <svg viewBox="0 0 16 16"><rect x="1" y="3" width="14" height="10" rx="1" fill="#fffbe8" stroke="#0a1f6e"/><path d="M1 4l7 5 7-5" fill="none" stroke="#0a1f6e"/><circle cx="8" cy="9" r="2" fill="#d6302a"/></svg>
+            <span class="caption">Taubenpost</span>
+            <span class="tb close">×</span>
+          </div>
+          <div class="followup-body">
+            <svg viewBox="0 0 40 40" aria-hidden="true">
+              <defs><radialGradient id="ask" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#7fb2ff"/><stop offset=".6" stop-color="#2a6ce0"/><stop offset="1" stop-color="#123f9e"/></radialGradient></defs>
+              <path d="M20 3C10 3 3 9.5 3 17.5c0 5 2.8 9.3 7.2 11.8L8 37l9-5.4c1 .2 2 .3 3 .3 10 0 17-6.5 17-14.4S30 3 20 3Z" fill="url(#ask)" stroke="#0b3aa8" stroke-width="1.2"/>
+              <path d="M15.5 13.5c0-3 2-4.8 4.8-4.8 2.9 0 4.9 1.8 4.9 4.3 0 3.6-4.6 3.8-4.6 7.2" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>
+              <circle cx="20.6" cy="25" r="2" fill="#fff"/>
+            </svg>
+            <div>
+              <h2 id="followup-text">Zustellung abgeschlossen</h2>
+              <p>Die Taube hat ganze Arbeit geleistet. Und jetzt?</p>
+              <label class="check"><input type="checkbox"> Diese Meldung nie wieder anzeigen</label>
+            </div>
+          </div>
+          <div class="followup-actions">
+            <button type="button" class="default" id="replay">Nochmal zustellen</button>
+            <a class="button" href="./">Selbst was Geheimes schicken</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="poop" id="poop" hidden>
+    <div class="drop"></div>
+    <svg viewBox="0 0 40 24" aria-hidden="true">
+      <path d="M4 18C2 12 10 12 12 14C12 8 18 6 20 10C22 4 30 6 28 12C34 10 38 16 34 19C30 23 8 23 4 18Z" fill="#f4f2ea" stroke="#9aa08f" stroke-width="1.5"/>
+      <ellipse cx="20" cy="15" rx="5" ry="3" fill="#6f7a5c"/>
+    </svg>
+  </div>
+  <section class="window xls" id="xls" aria-labelledby="xls-title" hidden>
+    <div class="titlebar">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="1" width="12" height="14" fill="#fff" stroke="#2f8a3a"/><path d="M2 5h12M2 9h12M6 1v14M10 1v14" stroke="#2f8a3a"/></svg>
+      <span class="caption" id="xls-title">Passwörter.xls</span>
+      <span class="tb" aria-hidden="true">_</span><span class="tb" aria-hidden="true">□</span><button type="button" class="tb close" id="xls-close" aria-label="Schließen">×</button>
+    </div>
+    <div class="menubar" aria-hidden="true"><span>Datei</span><span>Bearbeiten</span><span>Ansicht</span><span>Einfügen</span><span>Format</span><span>Extras</span><span>Daten</span><span>?</span></div>
+    <div class="formula" aria-hidden="true"><span>B8</span><b>fx</b><span>'Nen Scheiss verrat ich!</span></div>
+    <div class="grid-wrap">
+      <table class="grid">
+        <thead><tr><th></th><th>A</th><th>B</th><th>C</th></tr></thead>
+        <tbody>
+          <tr class="head"><th>1</th><td>System</td><td>Passwort</td><td>Bemerkung</td></tr>
+          <tr><th>2</th><td>Kopierer</td><td>1234</td><td>steht eh drauf</td></tr>
+          <tr><th>3</th><td>WLAN Büro</td><td>passwort123</td><td>ab Montag passwort124</td></tr>
+          <tr><th>4</th><td>Chef-PC</td><td>Passwort1!</td><td>Post-it unter der Tastatur</td></tr>
+          <tr><th>5</th><td>Kaffeemaschine</td><td>********</td><td>Admin nur für die Chefetage</td></tr>
+          <tr><th>6</th><td>Tresor</td><td>links, rechts, links</td><td>oder andersrum?</td></tr>
+          <tr><th>7</th><td>Online-Banking</td><td>hunter2</td><td>sieht man nur als *******</td></tr>
+          <tr><th>8</th><td>Alles andere</td><td class="selected">'Nen Scheiss verrat ich!</td><td></td></tr>
+          <tr><th>9</th><td></td><td></td><td></td></tr>
+          <tr><th>10</th><td></td><td></td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="sheet-tabs" aria-hidden="true"><span>Tabelle1</span><span>Tabelle2</span><span>Tabelle3</span></div>
+    <div class="statusbar"><span>Bereit</span><span>NF</span></div>
+  </section>
+  <footer class="taskbar">
+    <span class="start" aria-hidden="true">start</span>
+    <span class="task" aria-hidden="true">
+      <svg viewBox="0 0 16 16"><rect x="1" y="3" width="14" height="10" rx="1" fill="#fffbe8" stroke="#0a1f6e"/><path d="M1 4l7 5 7-5" fill="none" stroke="#0a1f6e"/></svg>
+      Taubenpost
+    </span>
+    <span class="tray">
+      <a href="#impressum" aria-haspopup="dialog">Impressum</a>
+      <a href="#datenschutz" aria-haspopup="dialog">Datenschutz</a>
+      <time id="clock" aria-hidden="true"></time>
+    </span>
+  </footer>
+  <script src="../legal/legal.js"></script>
+
+  <template id="pigeon-template">
+    <div class="pigeon" aria-hidden="true">
+      <svg viewBox="160 160 1600 1700">
+        <defs>
+          <linearGradient id="pg-tube" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8d93c6"/><stop offset=".45" stop-color="#b9bde6"/><stop offset="1" stop-color="#8186bb"/></linearGradient>
+          <linearGradient id="pg-light" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#e2e4f6"/><stop offset="1" stop-color="#b5b9de"/></linearGradient>
+          <linearGradient id="pg-tail" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a7acd8"/><stop offset="1" stop-color="#7a80b6"/></linearGradient>
+          <linearGradient id="pg-beak" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7c46a"/><stop offset="1" stop-color="#d98f2c"/></linearGradient>
+          <linearGradient id="pg-leg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2aab4"/><stop offset="1" stop-color="#c47f8f"/></linearGradient>
+          <radialGradient id="pg-eye" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff"/><stop offset=".75" stop-color="#eceef6"/><stop offset="1" stop-color="#c9ccdf"/></radialGradient>
+          <clipPath id="pg-wing-clip"><path d="M398 1388C380 1262 520 1110 700 1058C836 1020 930 1066 940 1160C955 1300 885 1420 760 1472C620 1528 420 1505 398 1388Z"/></clipPath>
+        </defs>
+        <g class="bird" stroke-linejoin="round" stroke-linecap="round">
+          <g class="legs" fill="url(#pg-leg)" stroke="#9c5d6c" stroke-width="6">
+            <path d="M690 1600L742 1600L712 1720C780 1712 860 1735 880 1765C892 1790 862 1800 840 1782C810 1760 770 1752 738 1756C760 1790 750 1840 718 1842C690 1844 690 1800 680 1768C640 1790 600 1830 566 1840C534 1850 520 1815 548 1795C590 1765 630 1738 660 1722Z"/>
+            <path d="M905 1590L958 1588L962 1690C1030 1690 1120 1700 1200 1712C1240 1720 1236 1758 1200 1756C1150 1752 1090 1745 1040 1745C1080 1760 1110 1780 1100 1800C1088 1820 1060 1810 1040 1790C1010 1770 960 1760 925 1765C900 1768 880 1745 900 1722Z"/>
+          </g>
+          <g stroke="#565c8c" stroke-width="7">
+            <path d="M600 1430L440 1410C320 1420 200 1460 182 1510C170 1560 260 1570 360 1555L590 1520Z" fill="url(#pg-tail)"/>
+            <path d="M620 1500L480 1520C380 1535 290 1560 280 1600C275 1640 360 1650 450 1630L610 1590Z" fill="#7d83b8"/>
+            <path d="M1150 1150C1230 1120 1300 1170 1295 1270C1290 1360 1240 1430 1170 1450Z" fill="url(#pg-light)"/>
+            <path d="M1160 1290L1290 1300M1170 1370L1270 1395" fill="none" stroke="#6d7299" stroke-width="30"/>
+            <path d="M580 1470C600 1310 760 1100 940 1080L1130 1095C1230 1140 1255 1340 1180 1480C1100 1610 720 1640 580 1470Z" fill="url(#pg-light)"/>
+          </g>
+          <g fill="none">
+            <path d="M862 1200V560C865 380 960 300 1072 298C1192 296 1276 372 1286 476M1104 880C1112 1000 1126 1200 1126 1380C1126 1520 1072 1578 982 1578L690 1560" stroke="#565c8c" stroke-width="84"/>
+            <path d="M862 1200V560C865 380 960 300 1072 298C1192 296 1276 372 1286 476M1104 880C1112 1000 1126 1200 1126 1380C1126 1520 1072 1578 982 1578L690 1560" stroke="url(#pg-tube)" stroke-width="70"/>
+            <path d="M852 1180V560C855 400 940 318 1062 314M1096 900C1104 1010 1114 1200 1114 1380" stroke="#e4e7ff" stroke-width="10" opacity=".75"/>
+          </g>
+          <g class="wing">
+            <path d="M398 1388C380 1262 520 1110 700 1058C836 1020 930 1066 940 1160C955 1300 885 1420 760 1472C620 1528 420 1505 398 1388Z" fill="url(#pg-light)" stroke="#565c8c" stroke-width="7"/>
+            <g clip-path="url(#pg-wing-clip)" stroke="#71769e" stroke-width="58" fill="none">
+              <path d="M560 1160L960 1255"/>
+              <path d="M420 1300L940 1395"/>
+              <path d="M380 1420L800 1500"/>
+            </g>
+            <path d="M440 1330C470 1200 600 1110 720 1090" fill="none" stroke="#fff" stroke-width="10" opacity=".5"/>
+          </g>
+          <g fill="#202028">
+            <path d="M856 248C880 190 1010 150 1100 172C1132 180 1130 210 1100 212C1020 214 930 236 892 266C870 282 846 270 856 248Z"/>
+            <path d="M1215 232C1225 210 1290 212 1340 248C1390 284 1420 330 1406 350C1394 366 1372 352 1360 334C1330 296 1280 270 1240 264C1214 260 1206 246 1215 232Z"/>
+          </g>
+          <g stroke="#7c82aa" stroke-width="8">
+            <ellipse cx="1086" cy="560" rx="112" ry="134" transform="rotate(-8 1086 560)" fill="url(#pg-eye)"/>
+            <ellipse cx="1298" cy="608" rx="86" ry="124" transform="rotate(6 1298 608)" fill="url(#pg-eye)"/>
+          </g>
+          <g fill="#0c0c12">
+            <ellipse cx="1118" cy="620" rx="56" ry="86" transform="rotate(-6 1118 620)"/>
+            <ellipse cx="1280" cy="650" rx="46" ry="76" transform="rotate(8 1280 650)"/>
+          </g>
+          <g fill="#fff">
+            <ellipse cx="1124" cy="572" rx="15" ry="20"/>
+            <ellipse cx="1290" cy="612" rx="13" ry="17"/>
+          </g>
+          <path d="M1078 795C1060 840 1078 910 1132 928C1162 936 1172 880 1168 830Z" fill="#7a2e22" stroke="#d48a30" stroke-width="10"/>
+          <path d="M1096 880C1110 905 1135 915 1150 900C1140 880 1115 872 1096 880Z" fill="#d0594a"/>
+          <path d="M1072 790C1150 735 1272 756 1332 800C1368 826 1356 852 1322 842C1252 822 1172 812 1118 826C1090 834 1060 812 1072 790Z" fill="url(#pg-beak)" stroke="#b5752a" stroke-width="7"/>
+        </g>
+      </svg>
+    </div>
+  </template>
+  <template id="error-template">
+    <div class="msgbox">
+      <div class="titlebar" aria-hidden="true"><span class="caption">Fehler</span><span class="tb close">×</span></div>
+      <div class="msgbox-body">
+        <svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="#d6302a" stroke="#8a1610" stroke-width="1.5"/><path d="M11 11l12 12M23 11L11 23" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg>
+        <p>'Nen Scheiss verrat ich!</p>
+      </div>
+      <div class="msgbox-actions"><button type="button" class="default">OK</button></div>
+    </div>
+  </template>
+
+  <script>
+    (() => {
+      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+      const animate = (el, keyframes, options) =>
+        el.animate(keyframes, { fill: "forwards", easing: "ease-in-out", ...options }).finished;
+
+      // without legal.js (failed to load) the page still works, just without the dialogs
+      const legalIds = ["impressum", "datenschutz"].filter((id) => document.getElementById(id));
+      const openLegal = (id) => {
+        legalIds.forEach((other) => {
+          const dialog = document.getElementById(other);
+          if (other !== id && dialog.open) dialog.close();
+        });
+        const dialog = document.getElementById(id);
+        if (!dialog.open) dialog.showModal();
+      };
+      legalIds.forEach((id) => {
+        const dialog = document.getElementById(id);
+        document.querySelectorAll(`a[href="#${id}"]`).forEach((link) => link.addEventListener("click", (event) => {
+          event.preventDefault();
+          history.replaceState(null, "", `${location.pathname}${location.search}#${id}`);
+          openLegal(id);
+        }));
+        dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
+        dialog.addEventListener("close", () => {
+          if (location.hash === `#${id}`) history.replaceState(null, "", location.pathname + location.search);
+        });
+      });
+      const syncLegal = () => {
+        const id = location.hash.slice(1);
+        if (legalIds.includes(id)) openLegal(id);
+      };
+      window.addEventListener("hashchange", syncLegal);
+      syncLegal();
+
+      const template = document.getElementById("pigeon-template");
+      const makePigeon = () => {
+        document.querySelectorAll(".pigeon").forEach((old) => old.remove());
+        const pigeon = template.content.firstElementChild.cloneNode(true);
+        pigeon.style.transform = "translate(-200vw, 0)";
+        document.body.append(pigeon);
+        return pigeon;
+      };
+      const size = (pigeon) => ({ w: pigeon.offsetWidth, h: pigeon.offsetHeight });
+      const place = (pigeon, x, y) => { pigeon.style.transform = `translate(${x}px, ${y}px)`; };
+
+      // a curved flight, sampled into keyframes so the arc and the tilt follow the path
+      const fly = (pigeon, from, to, duration, lift = 120) => {
+        pigeon.classList.add("flying");
+        const control = { x: (from.x + to.x) / 2, y: Math.min(from.y, to.y) - lift };
+        const point = (t) => ({
+          x: (1 - t) ** 2 * from.x + 2 * (1 - t) * t * control.x + t ** 2 * to.x,
+          y: (1 - t) ** 2 * from.y + 2 * (1 - t) * t * control.y + t ** 2 * to.y,
+        });
+        const frames = [];
+        for (let i = 0; i <= 16; i += 1) {
+          const t = i / 16;
+          const p = point(t);
+          const ahead = point(Math.min(1, t + 0.06));
+          const tilt = Math.max(-18, Math.min(18, Math.atan2(ahead.y - p.y, Math.abs(ahead.x - p.x) || 1) * 57.3 * 0.6));
+          frames.push({ transform: `translate(${p.x}px, ${p.y}px) rotate(${i === 16 ? 0 : tilt}deg)` });
+        }
+        return pigeon.animate(frames, { duration, easing: "ease-in-out", fill: "forwards" }).finished.then((animation) => {
+          place(pigeon, to.x, to.y);
+          animation.cancel();
+          pigeon.classList.remove("flying");
+        });
+      };
+      const once = async (pigeon, className, ms) => {
+        pigeon.classList.add(className);
+        await wait(ms);
+        pigeon.classList.remove(className);
+      };
+      const sfx = (text, x, y) => {
+        const bubble = document.createElement("span");
+        bubble.className = "sfx";
+        bubble.setAttribute("aria-hidden", "true");
+        bubble.textContent = text;
+        bubble.style.left = `${x}px`;
+        bubble.style.top = `${y}px`;
+        document.body.append(bubble);
+        animate(bubble, [
+          { opacity: 0, transform: "translateY(6px) scale(0.6)" },
+          { opacity: 1, transform: "translateY(0) scale(1)", offset: 0.2 },
+          { opacity: 1, transform: "translateY(-10px)", offset: 0.75 },
+          { opacity: 0, transform: "translateY(-22px)" },
+        ], { duration: 1300 }).then(() => bubble.remove());
+      };
+
+      const form = document.getElementById("secret-form");
+      const secret = document.getElementById("secret");
+      const result = document.getElementById("result");
+      const linkField = document.getElementById("link");
+      const copy = document.getElementById("copy");
+
+      const uuid = () => (crypto.randomUUID
+        ? crypto.randomUUID()
+        : ([1e7] + -1e3 + -4e3 + -8e3 + -1e11).replace(/[018]/g, (c) =>
+          (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16)));
+
+      // the secret goes onto a sheet over the textarea, folds into thirds and shrinks to a sealed note
+      const foldLetter = async (text, target) => {
+        const area = secret.getBoundingClientRect();
+        const height = area.height;
+        const width = Math.min(area.width, height * 1.4);
+        const box = { left: area.left + (area.width - width) / 2, top: area.top, width, height };
+        const letter = document.createElement("div");
+        letter.className = "letter";
+        Object.assign(letter.style, { left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px` });
+        for (let i = 0; i < 3; i += 1) {
+          const panel = document.createElement("div");
+          panel.className = "panel";
+          const front = document.createElement("div");
+          front.className = "face front";
+          const words = document.createElement("div");
+          words.className = "ltext";
+          words.textContent = text;
+          words.style.top = `${(-i * box.height) / 3}px`;
+          front.append(words);
+          const back = document.createElement("div");
+          back.className = "face back";
+          if (i === 0) back.innerHTML = '<span class="seal">NS</span>';
+          panel.append(front, back);
+          letter.append(panel);
+        }
+        document.body.append(letter);
+        secret.style.color = "transparent";
+        const [top, , bottom] = letter.children;
+        await animate(bottom, [{ transform: "rotateX(0)" }, { transform: "rotateX(180deg)" }], { duration: 550 });
+        await animate(top, [{ transform: "rotateX(0)" }, { transform: "rotateX(-180deg)" }], { duration: 550 });
+        const scale = 72 / box.width;
+        const dx = target.x - (box.left + box.width / 2);
+        const dy = target.y - (box.top + box.height / 2);
+        await animate(letter, [
+          { transform: "none" },
+          { transform: `translate(${dx}px, ${dy}px) scale(${scale}) rotate(-8deg)` },
+        ], { duration: 700 });
+        return { letter, height: (box.height / 3) * scale };
+      };
+
+      const showResult = (link) => {
+        document.getElementById("destroy-label").textContent = document.getElementById("destroy").value;
+        document.getElementById("password-note").hidden = !document.getElementById("password").value;
+        form.reset();
+        secret.style.color = "";
+        form.hidden = true;
+        form.inert = false;
+        linkField.value = link;
+        result.hidden = false;
+        document.getElementById("result-title").focus();
+        if (!still) animate(result, [{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 450 });
+      };
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const text = secret.value.trim();
+        if (!text) {
+          secret.value = "";
+          secret.reportValidity();
+          return;
+        }
+        const link = new URL(`?id=${uuid()}`, location.href).href;
+        form.inert = true;
+        if (still) {
+          showResult(link);
+          return;
+        }
+
+        const pigeon = makePigeon();
+        const { w, h } = size(pigeon);
+        const box = secret.getBoundingClientRect();
+        const target = {
+          x: Math.min(box.left + box.width / 2 + w * 0.5, innerWidth - 40),
+          y: box.top + box.height / 2,
+        };
+        status.textContent = "Wird versiegelt …";
+        const { letter, height } = await foldLetter(text, target);
+        status.textContent = "Taube im Anflug …";
+
+        // the open beak (x ≈ 0.6 w) reaches the letter's left edge, the feet (y ≈ 0.99 h) stand level with it
+        const perch = { x: target.x - 32 - w * 0.6 + 4, y: target.y + height / 2 - h * 0.99 };
+        place(pigeon, -w - 40, Math.max(-h, perch.y - 220));
+        await fly(pigeon, { x: -w - 40, y: Math.max(-h, perch.y - 220) }, perch, 1500, 60);
+        await once(pigeon, "looking", 700);
+        pigeon.classList.add("pecking");
+        await wait(320);
+        const folded = getComputedStyle(letter).transform;
+        await animate(letter, [
+          { transform: folded, opacity: 1 },
+          { transform: `${folded} translateX(-40px) scale(0.05)`, opacity: 0 },
+        ], { duration: 320 });
+        pigeon.classList.remove("pecking");
+        letter.remove();
+        sfx("*mampf*", perch.x + w * 0.75, perch.y);
+        status.textContent = "Versiegelt. Taube unterwegs.";
+        await wait(900);
+
+        const exit = { x: innerWidth + 40, y: -h - 80 };
+        const leaving = fly(pigeon, perch, exit, 1300, 40);
+        await animate(form, [{ opacity: 1 }, { opacity: 0 }], { duration: 600, delay: 300 });
+        form.getAnimations().forEach((animation) => animation.cancel());
+        showResult(link);
+        await leaving;
+        pigeon.remove();
+      });
+
+      copy.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(linkField.value);
+          copy.textContent = "Kopiert ✓";
+          setTimeout(() => { copy.textContent = "Kopieren"; }, 1600);
+        } catch {
+          linkField.select();
+        }
+      });
+      document.getElementById("again").addEventListener("click", () => {
+        result.hidden = true;
+        form.hidden = false;
+        status.textContent = "Bereit";
+        secret.focus();
+      });
+
+      const status = document.getElementById("status");
+      form.addEventListener("reset", () => { status.textContent = "Bereit"; });
+
+      const recipient = document.getElementById("recipient");
+      const screen = document.getElementById("screen");
+      const poop = document.getElementById("poop");
+      const mini = document.getElementById("mini");
+      const actions = document.getElementById("delivery-actions");
+      const errorTemplate = document.getElementById("error-template");
+      const taskbar = document.querySelector(".taskbar");
+
+      // a window at a random spot on the desktop (or centred), in front of everything opened before it
+      let front = 30;
+      const dropAt = (win, centred = false) => {
+        win.style.visibility = "hidden";
+        document.body.append(win);
+        const maxX = Math.max(8, innerWidth - win.offsetWidth - 8);
+        const maxY = Math.max(8, innerHeight - taskbar.offsetHeight - win.offsetHeight - 8);
+        const share = () => (centred ? 0.5 : Math.random());
+        win.style.left = `${8 + share() * (maxX - 8)}px`;
+        win.style.top = `${8 + share() * (maxY - 8)}px`;
+        front += 1;
+        win.style.zIndex = String(front);
+        win.style.visibility = "";
+      };
+      const spam = async () => {
+        announce.append(Object.assign(document.createElement("p"), { textContent: "'Nen Scheiss verrat ich!" }));
+        const count = Math.round(Math.min(30, Math.max(10, (innerWidth * innerHeight) / 35000)));
+        for (let i = 0; i < count; i += 1) {
+          const box = errorTemplate.content.firstElementChild.cloneNode(true);
+          box.querySelector("button").addEventListener("click", () => box.remove());
+          dropAt(box);
+          if (!still) await wait(i < 3 ? 260 : 90);
+        }
+        if (!still) await wait(500);
+        actions.hidden = false;
+        dropAt(actions);
+        document.getElementById("replay").focus();
+      };
+
+      const announce = document.getElementById("announce");
+      const say = async (text, done = false) => {
+        const spoken = document.createElement("p");
+        spoken.textContent = text;
+        announce.append(spoken);
+        const line = document.createElement("p");
+        if (done) line.className = "done";
+        screen.append(line);
+        if (still) {
+          line.textContent = text;
+          return;
+        }
+        for (const char of text) {
+          line.textContent += char;
+          await wait(28);
+        }
+        await wait(250);
+      };
+
+      // the meadow right above the taskbar
+      const ground = () => innerHeight - taskbar.offsetHeight - 16;
+
+      const deliver = async () => {
+        screen.replaceChildren();
+        announce.replaceChildren();
+        mini.classList.remove("done");
+        poop.hidden = true;
+        document.querySelectorAll("body > .msgbox").forEach((box) => box.remove());
+        actions.hidden = true;
+        mini.hidden = false;
+        const lines = ["Eingehende Zustellung …", "Kurier: 1 Brieftaube (abhörsicher)"];
+
+        if (still) {
+          for (const line of lines) await say(line);
+          await say("✓ Secret zugestellt.", true);
+          mini.classList.add("done");
+          const resting = document.getElementById("mini").getBoundingClientRect();
+          Object.assign(poop.style, { left: `${Math.max(24, resting.left - 16)}px`, top: `${ground()}px` });
+          poop.querySelector(".drop").hidden = true;
+          poop.hidden = false;
+          mini.hidden = true;
+          await spam();
+          return;
+        }
+
+        for (const line of lines) await say(line);
+
+        const pigeon = makePigeon();
+        const { w, h } = size(pigeon);
+        // perched on the title bar's left end, the tail (vent at about 0.28 w, 0.81 h) hangs past the edge
+        const box = mini.getBoundingClientRect();
+        const perch = {
+          x: Math.max(30, box.left - 10) - w * 0.28,
+          y: box.top - h * 0.99 + 3,
+        };
+        const start = { x: -w - 40, y: Math.max(-h, perch.y - 160) };
+        place(pigeon, start.x, start.y);
+        await fly(pigeon, start, perch, 1800, 90);
+        await animate(pigeon, [
+          { transform: `translate(${perch.x}px, ${perch.y}px)` },
+          { transform: `translate(${perch.x}px, ${perch.y + 4}px) scale(1.04, 0.94)` },
+          { transform: `translate(${perch.x}px, ${perch.y}px)` },
+        ], { duration: 260 });
+        sfx("*gurr*", perch.x + w * 0.8, perch.y);
+        await once(pigeon, "looking", 1100);
+        await say("Zustellung läuft …");
+
+        const vent = { x: perch.x + w * 0.28, y: perch.y + h * 0.81 };
+        const groundY = ground();
+        Object.assign(poop.style, { left: `${vent.x}px`, top: `${groundY}px` });
+        const drop = poop.querySelector(".drop");
+        const splat = poop.querySelector("svg");
+        drop.hidden = false;
+        splat.style.opacity = "0";
+        await animate(pigeon, [
+          { transform: `translate(${perch.x}px, ${perch.y}px)` },
+          { transform: `translate(${perch.x}px, ${perch.y + 3}px) scale(1.02, 0.92)`, offset: 0.6 },
+          { transform: `translate(${perch.x}px, ${perch.y}px)` },
+        ], { duration: 420 });
+        poop.hidden = false;
+        await animate(drop, [
+          { transform: `translateY(${vent.y - groundY}px)` },
+          { transform: "translateY(0)" },
+        ], { duration: 480, easing: "cubic-bezier(0.5, 0, 1, 1)" });
+        drop.hidden = true;
+        splat.style.opacity = "";
+        animate(splat, [
+          { transform: "scale(0.2, 0.6)" },
+          { transform: "scale(1.2, 0.9)", offset: 0.6 },
+          { transform: "scale(1)" },
+        ], { duration: 320, easing: "ease-out" });
+        sfx("*platsch*", vent.x, groundY - 12);
+        await wait(500);
+        await say("✓ Secret zugestellt.", true);
+        mini.classList.add("done");
+        await wait(600);
+        await fly(pigeon, perch, { x: innerWidth + 40, y: -h - 80 }, 1300, 40);
+        pigeon.remove();
+        mini.hidden = true;
+        await spam();
+      };
+
+      document.getElementById("replay").addEventListener("click", deliver);
+
+      // easter egg: the spreadsheet on the desktop opens on a double click, or Enter
+      const xls = document.getElementById("xls");
+      const xlsIcon = document.getElementById("xls-icon");
+      const openXls = () => {
+        if (xls.hidden) {
+          xls.hidden = false;
+          dropAt(xls, true);
+        } else {
+          front += 1;
+          xls.style.zIndex = String(front);
+        }
+        document.getElementById("xls-close").focus();
+      };
+      xlsIcon.addEventListener("dblclick", openXls);
+      xlsIcon.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter") return;
+        // otherwise Enter's own activation lands on the close button that just got focus
+        event.preventDefault();
+        openXls();
+      });
+      document.getElementById("xls-close").addEventListener("click", () => {
+        xls.hidden = true;
+        xlsIcon.focus();
+      });
+
+      const clock = document.getElementById("clock");
+      const tick = () => { clock.textContent = new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }); };
+      tick();
+      setInterval(tick, 15000);
+
+      if (new URLSearchParams(location.search).has("id")) {
+        document.getElementById("sender").hidden = true;
+        recipient.hidden = false;
+        // let the page settle so the layout the flight is measured against is final
+        requestAnimationFrame(() => setTimeout(deliver, 300));
+      }
+    })();
+  </script>
+</body>
+</html>
